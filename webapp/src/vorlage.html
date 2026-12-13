@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karten-Poster</title>
+<style>
+/*FONTS*/
+:root { --tinte: #222625; --grau: #666c6a; --linie: #c6c8c8; --flaeche: #e9ebea; --papier: #fff; --fehler: #a3230f; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.4 Overpass, system-ui, sans-serif; color: var(--tinte); background: var(--flaeche); display: grid; grid-template-columns: 350px 1fr; height: 100vh; }
+form { background: var(--papier); padding: 22px 24px 32px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+h1 { font-size: 26px; font-weight: 800; line-height: 1; margin: 0 0 4px; }
+label, legend { font-size: 14px; color: var(--grau); }
+label { display: grid; gap: 4px; min-width: 0; }
+input, select, button { font: inherit; color: var(--tinte); min-height: 38px; width: 100%; min-width: 0; padding: 5px 9px; background: var(--papier); border: 1px solid #8b908e; border-radius: 3px; }
+input[type=range] { padding: 0; min-height: 26px; accent-color: var(--tinte); border: 0; }
+input[type=checkbox], input[type=radio] { width: 18px; min-height: 18px; margin: 0; accent-color: var(--tinte); }
+label.haken { display: flex; align-items: center; gap: 8px; color: var(--tinte); }
+button { cursor: pointer; background: var(--tinte); color: var(--papier); border-color: var(--tinte); font-weight: 700; }
+button:hover:not(:disabled) { background: #3b4240; }
+button:disabled { opacity: .45; cursor: default; }
+button.zweit { background: var(--papier); color: var(--tinte); }
+button.zweit:hover:not(:disabled) { background: var(--flaeche); }
+:focus-visible { outline: 3px solid #2f7fd1; outline-offset: 1px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; gap: 18px; }
+fieldset:disabled { opacity: .5; }
+legend { padding: 0; margin-bottom: 4px; }
+.paar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.suche { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.suche button { width: auto; }
+hr { width: 100%; border: 0; border-top: 1px solid var(--linie); margin: 4px 0; }
+output { color: var(--tinte); font-variant-numeric: tabular-nums; }
+.kopf { display: flex; justify-content: space-between; }
+summary { cursor: pointer; font-size: 14px; }
+details > div { display: grid; gap: 12px; padding-top: 10px; }
+#hinweis { font-size: 14px; margin: 0; }
+.fuss { font-size: 13px; color: var(--grau); margin: 0; }
+.fuss a { color: inherit; }
+#export { display: grid; gap: 8px; }
+main { position: relative; overflow: hidden; display: grid; place-items: center; padding: 28px 28px 60px; min-height: 0; }
+#blatt { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; overflow: hidden; container-type: size; cursor: grab; touch-action: none; }
+#blatt.zieht { cursor: grabbing; }
+#blatt svg { width: min(100cqw, 100cqh * var(--v)); height: auto; background: #fff; }
+#status { position: absolute; left: 28px; right: 28px; bottom: 18px; margin: 0; text-align: center; font-size: 15px; }
+#status.fehler { color: var(--fehler); font-weight: 700; }
+[hidden] { display: none !important; }
+@media (max-width: 800px) {
+  body { display: block; height: auto; }
+  main { height: 80vh; padding: 16px 16px 56px; }
+}
+@media print {
+  form, #status { display: none; }
+  #blatt svg { break-inside: avoid; }
+  body, main, #blatt { display: block; padding: 0; height: auto; background: none; overflow: visible; }
+  #blatt { container-type: normal; }
+  #blatt svg { width: var(--b); height: var(--h); display: block; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+<style id="seite"></style>
+</head>
+<body>
+<form id="f" autocomplete="off" novalidate>
+  <!--VORLAGE--><p><strong>Das ist nur die Bauvorlage. Bitte karten-poster.html im Projektordner öffnen.</strong></p><!--/VORLAGE-->
+  <h1>Karten-Poster</h1>
+  <div class="suche">
+    <label>Ort oder PLZ<input name="suche" value="Hamburg HafenCity" required></label>
+    <button id="los" type="submit">Suchen</button>
+  </div>
+  <label><span class="kopf">Ausschnitt, Breite <output id="breiteText"></output></span>
+    <input type="range" name="breite" min="500" max="8000" step="50" value="2000"></label>
+  <label>Gebäude<select name="gebaeude"><option value="alle">alle zeigen</option><option value="keine">keine</option></select></label>
+  <hr>
+  <label>Ausgabe für<select name="ausgabe"></select></label>
+  <label>Größe<select name="format">
+    <option value="100x150">10 × 15 cm</option><option value="150x200">15 × 20 cm</option>
+    <option value="200x200">20 × 20 cm</option><option value="250x250">25 × 25 cm</option>
+    <option value="148x210">A5</option><option value="210x297" selected>A4</option><option value="297x420">A3</option>
+    <option value="">eigene Größe</option></select></label>
+  <fieldset id="lage"><legend>Ausrichtung</legend>
+    <label class="haken"><input type="radio" name="lage" value="hoch" checked> Hochformat</label>
+    <label class="haken"><input type="radio" name="lage" value="quer"> Querformat</label>
+  </fieldset>
+  <div class="paar" id="eigen" hidden>
+    <label>Breite in mm<input type="number" name="b" min="60" max="1200" value="210" required></label>
+    <label>Höhe in mm<input type="number" name="h" min="60" max="1200" value="297" required></label>
+  </div>
+  <details><summary>Feinheit anpassen</summary><div>
+    <label><span>Kleinste Linie und Lücke in mm</span><input type="number" name="steg" min="0.05" max="5" step="any" required></label>
+    <label><span class="kopf">Kleine Wege weglassen <output id="detailsText"></output></span>
+      <input type="range" name="details" min="0" max="0.6" step="0.01"></label>
+  </div></details>
+  <label class="haken" id="umkehrenFeld" hidden><input type="checkbox" name="umkehren"> Straßen und Häuser gravieren statt der Flächen</label>
+  <hr>
+  <div class="paar">
+    <label>Titel<input name="ort" maxlength="40"></label>
+    <label>Zweite Zeile<input name="teil" maxlength="40"></label>
+    <label>Titel-Position<select name="titelSeite"></select></label>
+    <label>PLZ<input name="plz" maxlength="12"></label>
+    <label>PLZ-Position<select name="plzSeite"></select></label>
+    <label>Koordinaten<select name="koordSeite"></select></label>
+  </div>
+  <hr>
+  <div id="export">
+    <button type="button" data-export="pdf" data-fuer="druck">Drucken oder als PDF sichern</button>
+    <button type="button" data-export="svg" data-fuer="druck" class="zweit">SVG speichern</button>
+    <button type="button" data-export="gravur" data-fuer="gravur">SVG für Lasercutter speichern</button>
+    <button type="button" data-export="3mf" data-fuer="3d">3MF speichern</button>
+    <button type="button" data-export="stl" data-fuer="3d" class="zweit">STL speichern (ZIP)</button>
+  </div>
+  <p id="hinweis"></p>
+  <p class="fuss">Kartendaten: <a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. <a href="https://github.com/werty1st/karten-poster">Quellcode</a></p>
+</form>
+<main>
+  <div id="blatt" aria-label="Vorschau, zum Verschieben ziehen"></div>
+  <p id="status" role="status"></p>
+</main>
+<script type="module">/*APP*/</script>
+</body>
+</html>

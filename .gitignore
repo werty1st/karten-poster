@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+# gebaut
+/karten-poster.html
+/lizenzen.txt
+# eigene Ausgaben
+/*.svg
+/*.pdf
+/*.stl
+/*.3mf
+/*.zip
