@@ -109,6 +109,9 @@ main { position: relative; overflow: hidden; display: grid; place-items: center;
     <button type="button" data-export="stl" data-fuer="3d" class="zweit">STL speichern (ZIP)</button>
   </div>
   <p id="hinweis"></p>
+  <hr>
+  <button type="button" id="teilen" class="zweit">Link zum Teilen kopieren</button>
+  <label id="linkFeld" hidden>Link zu dieser Karte<input id="link" readonly></label>
   <p class="fuss">Kartendaten: <a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. <a href="https://github.com/werty1st/karten-poster">Quellcode</a></p>
 </form>
 <main>

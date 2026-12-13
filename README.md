@@ -11,6 +11,7 @@ Minimalistische Karten von jedem Ort, fertig für Laserdrucker, Lasercutter und 
 - Ort oder PLZ suchen, Karte durch Ziehen verschieben, Ausschnitt per Regler wählen
 - Gebäude überall, gar nicht oder nur im gesuchten Ortsteil zeigen
 - Titel, PLZ und Koordinaten links, mittig, rechts oder ausgeblendet
+- Fertige Karte als Link teilen, alle Einstellungen stecken im Link
 - 10 × 15 cm bis A3 oder eigene Größe, Hoch- und Querformat
 
 | Ausgabe für | Kleinste Linie | Dateien |
@@ -34,7 +35,11 @@ npm run build   # schreibt karten-poster.html ins Hauptverzeichnis
 
 ## Daten und Datenschutz
 
-- Die Ortssuche fragt [Nominatim](https://nominatim.org), die Karte kommt von [OpenFreeMap](https://openfreemap.org). Beide Dienste sehen dabei die Anfrage und die IP-Adresse. Alles andere bleibt im Browser.
+- Die Ortssuche fragt [Nominatim](https://nominatim.org), die Karte kommt von [OpenFreeMap](https://openfreemap.org). Beide Dienste sehen dabei die Anfrage und die IP-Adresse. Alles andere bleibt im Browser, auch die Angaben in einem geteilten Link (sie stehen hinter dem `#`).
 - Wer gedruckte Karten weitergibt, muss die Quelle nennen: „OpenFreeMap © OpenMapTiles Data from OpenStreetMap“. Beim Laserdrucker steht sie automatisch auf dem Blatt.
 
-Die Geometrie rechnet [Manifold](https://github.com/elalish/manifold) als WebAssembly. Lizenztexte der eingebauten Bibliotheken: [lizenzen.txt](https://werty1st.github.io/karten-poster/lizenzen.txt)
+Die Geometrie rechnet [Manifold](https://github.com/elalish/manifold) als WebAssembly. 
+
+## Lizenz
+
+[MIT](LICENSE). Lizenztexte der eingebauten Bibliotheken und der Schrift: [lizenzen.txt](https://werty1st.github.io/karten-poster/lizenzen.txt)

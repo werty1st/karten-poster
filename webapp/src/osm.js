@@ -13,11 +13,9 @@ export const STRASSEN = {
   service: 3.5, einfahrt: 3.5, track: 3, footway: 2, path: 2, cycleway: 2, steps: 2,
 };
 
-export async function sucheOrt(text) {
-  const q = new URLSearchParams({
-    q: text, format: "json", limit: 1, addressdetails: 1, polygon_geojson: 1, "accept-language": "de",
-  });
-  const r = await fetch(`https://nominatim.openstreetmap.org/search?${q}`);
+async function nominatim(pfad, was, text) {
+  const q = new URLSearchParams({ ...was, format: "json", addressdetails: 1, polygon_geojson: 1, "accept-language": "de" });
+  const r = await fetch(`https://nominatim.openstreetmap.org/${pfad}?${q}`);
   if (!r.ok) throw new Error(`Ortssuche antwortet mit HTTP ${r.status}`);
   const [t] = await r.json();
   if (!t) throw new Error(`„${text}“ nicht gefunden`);
@@ -26,8 +24,11 @@ export async function sucheOrt(text) {
   const teil = t.name !== stadt && /suburb|district|quarter|neighbourhood|borough|hamlet|village/.test(t.addresstype) ? t.name : "";
   // Umriss des Orts als Liste von Ringen [lon, lat], null wenn OSM nur einen Punkt kennt
   const grenze = g?.type === "Polygon" ? g.coordinates : g?.type === "MultiPolygon" ? g.coordinates.flat() : null;
-  return { lat: +t.lat, lon: +t.lon, stadt, teil, plz: a.postcode ?? "", name: t.name, grenze };
+  return { lat: +t.lat, lon: +t.lon, stadt, teil, plz: a.postcode ?? "", name: t.name, grenze,
+    osm: t.osm_type[0].toUpperCase() + t.osm_id };
 }
+export const sucheOrt = (text) => nominatim("search", { q: text, limit: 1 }, text);
+export const holeOrt = (osm) => nominatim("lookup", { osm_ids: osm }, osm); // osm z. B. "R62782"
 
 // Meter pro Grad. Flache Projektion, reicht für Ausschnitte bis ~50 km.
 export const meterProGrad = (lat) => [111320 * Math.cos((lat * Math.PI) / 180), 111320];

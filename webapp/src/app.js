@@ -1,6 +1,6 @@
 import workerCode from "worker-code"; // gebautes src/worker.js als Text, siehe build.mjs
 import { AUSGABEN, QUELLE } from "./geo.js";
-import { meterProGrad, sucheOrt } from "./osm.js";
+import { holeOrt, meterProGrad, sucheOrt } from "./osm.js";
 
 const $ = (id) => document.getElementById(id);
 const f = $("f").elements;
@@ -18,7 +18,7 @@ for (const [feld, std] of [["titelSeite", "links"], ["plzSeite", "rechts"], ["ko
 }
 
 // karte = was gerade zu sehen ist, lauf = Nummer des neuesten Auftrags, ortNr zählt die gesuchten Orte
-let mitte, grenze, karte, lauf = 0, ortNr = 0, suchNr = 0, sucht = false, offen = false, wecker;
+let mitte, grenze, osm, warnung = "", karte, lauf = 0, ortNr = 0, suchNr = 0, sucht = false, offen = false, wecker;
 
 function melde(text, fehler = false) {
   $("status").textContent = text;
@@ -50,15 +50,21 @@ const optionen = () => ({
   umkehren: f.umkehren.checked, ...mitte, grenze,
 });
 
+function eingabenGueltig() {
+  for (const [k, name] of [["b", "Breite"], ["h", "Höhe"], ["steg", "Kleinste Linie"]]) {
+    if (f[k].checkValidity()) continue;
+    if (k === "steg") document.querySelector("details").open = true; // sonst ist das Feld unsichtbar
+    melde(`${name}: bitte einen Wert von ${(+f[k].min).toLocaleString("de")} bis ${f[k].max} mm eingeben.`, true);
+    return false;
+  }
+  return true;
+}
+
 function aktualisiere() {
   if (!mitte) return;
   const nr = ++lauf;
   sperre(true);
-  for (const [k, name] of [["b", "Breite"], ["h", "Höhe"], ["steg", "Kleinste Linie"]]) {
-    if (f[k].checkValidity()) continue;
-    if (k === "steg") document.querySelector("details").open = true; // sonst ist das Feld unsichtbar
-    return melde(`${name}: bitte einen Wert von ${(+f[k].min).toLocaleString("de")} bis ${f[k].max} mm eingeben.`, true);
-  }
+  if (!eingabenGueltig()) return;
   arbeiter.postMessage({ typ: "zeichne", nr, o: optionen() });
 }
 
@@ -72,13 +78,23 @@ arbeiter.onmessage = ({ data: d }) => {
   $("blatt").style.cssText = `--b:${d.b}mm;--h:${d.h}mm;--v:${d.b / d.h}`;
   $("seite").textContent = `@page { size: ${d.b}mm ${d.h}mm; margin: 0 }`;
   versatz = [0, 0];
-  melde(d.fehlt.length ? `Die Schrift kennt diese Zeichen nicht: ${d.fehlt.join(" ")}`
+  const w = warnung;
+  warnung = "";
+  if (w) melde(w, true);
+  else melde(d.fehlt.length ? `Die Schrift kennt diese Zeichen nicht: ${d.fehlt.join(" ")}`
     : `${d.b} × ${d.h} mm, 1 mm = ${Math.round(1 / d.mm)} m. Karte ziehen verschiebt den Ausschnitt.`, d.fehlt.length > 0);
   sperre(false);
 };
 arbeiter.onerror = (e) => melde(`Rechenteil konnte nicht starten: ${e.message ?? "unbekannter Fehler"}`, true);
 
-const bald = (ms) => { clearTimeout(wecker); lauf++; sperre(true); wecker = setTimeout(aktualisiere, ms); };
+const bald = (ms) => { $("linkFeld").hidden = true; clearTimeout(wecker); lauf++; sperre(true); wecker = setTimeout(aktualisiere, ms); };
+
+function setzeGrenze(t, waehlen) {
+  [grenze, osm] = [t?.grenze, t?.osm];
+  f.gebaeude.length = 2;
+  if (grenze) f.gebaeude.add(new Option(`nur in ${t.name}`, "ort"));
+  f.gebaeude.value = grenze && waehlen ? "ort" : "alle";
+}
 
 async function suche() {
   if (!f.suche.value.trim()) return melde("Bitte einen Ort oder eine PLZ eingeben.", true);
@@ -92,10 +108,8 @@ async function suche() {
     mitte = { lat: t.lat, lon: t.lon };
     ortNr++;
     [f.ort.value, f.teil.value, f.plz.value] = [t.stadt, t.teil, t.plz];
-    grenze = t.grenze;
-    f.gebaeude.length = 2;
-    if (grenze) f.gebaeude.add(new Option(`nur in ${t.name}`, "ort"));
-    f.gebaeude.value = grenze && t.teil ? "ort" : "alle";
+    setzeGrenze(t, t.teil);
+    $("linkFeld").hidden = true;
     aktualisiere();
   } catch (e) { if (nr === suchNr) melde(e.message, true); } finally { if (nr === suchNr) sucht = false; }
 }
@@ -161,6 +175,71 @@ $("export").addEventListener("click", ({ target }) => {
   else if (art) arbeiter.postMessage({ typ: "export", art });
 });
 
+// --- Teilen: alles Wichtige steht hinter dem # im Link und geht so an keinen Server ---
+const TEXTE = ["ort", "teil", "plz"], WAHL = ["ausgabe", "titelSeite", "plzSeite", "koordSeite"];
+
+function baueLink() {
+  const p = new URLSearchParams({ lat: mitte.lat.toFixed(5), lon: mitte.lon.toFixed(5) });
+  for (const k of [...TEXTE, ...WAHL, "breite", "b", "h"]) if (f[k].value.trim()) p.set(k, f[k].value.trim());
+  for (const k of ["steg", "details"]) if (+f[k].value !== AUSGABEN[f.ausgabe.value][k]) p.set(k, f[k].value);
+  if (f.umkehren.checked) p.set("umkehren", 1);
+  if (f.gebaeude.value !== "alle") p.set("gebaeude", f.gebaeude.value === "ort" ? osm : f.gebaeude.value);
+  // Aus der lokalen Datei heraus auf die Website verweisen, sonst könnte niemand den Link öffnen
+  const seite = location.protocol === "file:" ? "https://werty1st.github.io/karten-poster/" : location.origin + location.pathname;
+  return `${seite}#${p}`;
+}
+
+// Stellt die Karte aus dem Link ein. Werte kommen von außen, deshalb nur Erlaubtes übernehmen.
+async function ausLink() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const [lat, lon] = [parseFloat(p.get("lat")), parseFloat(p.get("lon"))];
+  if (!(Math.abs(lat) <= 85 && Math.abs(lon) <= 180)) return false;
+  const nr = ++suchNr; // eine laufende Suche darf nicht dazwischenfunken
+  sucht = false;
+  clearTimeout(wecker);
+  $("f").reset();
+  for (const k of WAHL) if ([...f[k].options].some((o) => o.value === p.get(k))) f[k].value = p.get(k);
+  voreinstellung();
+  for (const k of TEXTE) f[k].value = (p.get(k) ?? "").slice(0, f[k].maxLength);
+  for (const k of ["breite", "b", "h", "steg", "details"]) if (p.get(k) && Number.isFinite(+p.get(k))) f[k].value = p.get(k);
+  f.umkehren.checked = p.get("umkehren") === "1";
+  const groesse = [+f.b.value, +f.h.value].sort((x, y) => x - y).join("x");
+  f.format.value = [...f.format.options].some((o) => o.value === groesse) ? groesse : "";
+  f.suche.value = [f.plz.value, f.ort.value, f.teil.value].filter(Boolean).join(" ");
+  mitte = { lat, lon };
+  ortNr++;
+  setzeGrenze(null);
+  zeige();
+  const g = p.get("gebaeude");
+  if (g === "keine") f.gebaeude.value = g;
+  else if (/^[NWR]\d{1,15}$/.test(g)) {
+    melde("Lade Ortsgrenze …");
+    try {
+      const t = await holeOrt(g);
+      if (nr !== suchNr) return true;
+      setzeGrenze(t, true);
+    } catch (e) { console.error(e); }
+    if (nr !== suchNr) return true;
+    if (!grenze) warnung = "Ortsgrenze konnte nicht geladen werden, deshalb sind alle Gebäude zu sehen.";
+  }
+  aktualisiere();
+  return true;
+}
+
+$("teilen").addEventListener("click", async () => {
+  if (!mitte) return melde("Bitte zuerst einen Ort suchen.", true);
+  if (!eingabenGueltig()) return;
+  $("link").value = baueLink();
+  $("linkFeld").hidden = false;
+  $("link").select();
+  try {
+    await navigator.clipboard.writeText($("link").value);
+    $("teilen").textContent = "Link kopiert";
+  } catch { $("teilen").textContent = "Bitte Link unten kopieren"; }
+  setTimeout(() => { $("teilen").textContent = "Link zum Teilen kopieren"; }, 2500);
+});
+addEventListener("hashchange", ausLink);
+
 voreinstellung();
 zeige();
-suche();
+ausLink().then((da) => da || suche());
