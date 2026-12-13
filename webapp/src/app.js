@@ -10,7 +10,7 @@ const arbeiter = new Worker(URL.createObjectURL(new Blob([workerCode], { type: "
 const HINWEIS = {
   druck: "Beim Drucken „Tatsächliche Größe“ bzw. 100 % wählen.",
   gravur: "Schwarz gravieren, Grau (Wasser) schwächer gravieren, Rot ist der Außenrand zum Ausschneiden.",
-  "3d": "Platte 1,2 mm, Wasser bis 1,6 mm, Straßen und Häuser bis 2,0 mm. Schichthöhe 0,2 mm. STL-Dateien im Slicer als ein Objekt mit mehreren Teilen laden.",
+  "3d": "Platte 1,2 mm, Wasser bis 1,6 mm, Straßen und Häuser bis 2,0 mm. Schichthöhe 0,2 mm. Blattgröße hier passend zum Druckbett wählen, beim Verkleinern im Slicer verschwinden dünne Linien. STL-Dateien im Slicer als ein Objekt mit mehreren Teilen laden.",
 };
 
 for (const [k, v] of Object.entries(AUSGABEN)) f.ausgabe.add(new Option(v.name, k));

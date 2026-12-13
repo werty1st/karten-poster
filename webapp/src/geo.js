@@ -11,8 +11,8 @@ export const FARBEN = { land: "#222625", wasser: "#c6c8c8", weiss: "#ffffff" };
 // Höhen in mm, Vielfache von 0,2 mm Schichthöhe
 export const PLATTE = 1.2, H_WASSER = 0.4, H_WEISS = 0.8;
 const BREITE_M = { ...STRASSEN, bahn: 2.5, bach: 5 };
-// Hauptstraßen bleiben dicker, auch wenn alles auf die Mindestbreite angehoben wird
-const FAKTOR = { motorway: 2, trunk: 2, primary: 1.8, secondary: 1.8, tertiary: 1.5 };
+// Hauptstraßen und Bäche bleiben dicker, auch wenn alles auf die Mindestbreite angehoben wird
+const FAKTOR = { motorway: 2, trunk: 2, primary: 1.8, secondary: 1.8, tertiary: 1.5, bach: 1.5 };
 const VERSAL = 0.72; // Höhe der Großbuchstaben in em
 
 const randVon = (b, h) => Math.max(3, Math.min(b, h) * 0.04);
