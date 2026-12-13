@@ -11,7 +11,7 @@ Minimalistische Karten von jedem Ort, fertig für Laserdrucker, Lasercutter und 
 - Ort oder PLZ suchen, Karte durch Ziehen verschieben, Ausschnitt per Regler wählen
 - Gebäude überall, gar nicht oder nur im gesuchten Ortsteil zeigen
 - Titel, PLZ und Koordinaten links, mittig, rechts oder ausgeblendet
-- Fertige Karte als Link teilen, alle Einstellungen stecken im Link
+- Fertige Karte teilen: kurzer Link mit Vorschaubild (14 Tage) oder dauerhafter Link ohne Speicherung
 - 10 × 15 cm bis A3 oder eigene Größe, Hoch- und Querformat
 
 | Ausgabe für | Kleinste Linie | Dateien |
@@ -33,9 +33,24 @@ npm run build   # schreibt karten-poster.html ins Hauptverzeichnis
 
 `karten-poster.html` ist eine einzelne Datei und läuft per Doppelklick, ohne Server.
 
+### Kurze Links (optional)
+
+`teilen/` ist ein Cloudflare Worker, der Vorschaubilder für Messenger ausliefert. Für eine eigene Kopie: KV-Speicher und Turnstile-Widget anlegen, Adressen und IDs in `teilen/wrangler.jsonc` und `webapp/src/teilen.js` anpassen, dann:
+
+```bash
+cd teilen
+npm test
+npx wrangler@4 secret put TURNSTILE_SECRET
+npm run deploy
+```
+
+Ohne Worker funktioniert alles außer dem kurzen Link.
+
 ## Daten und Datenschutz
 
-- Die Ortssuche fragt [Nominatim](https://nominatim.org), die Karte kommt von [OpenFreeMap](https://openfreemap.org). Beide Dienste sehen dabei die Anfrage und die IP-Adresse. Alles andere bleibt im Browser, auch die Angaben in einem geteilten Link (sie stehen hinter dem `#`).
+- Die Ortssuche fragt [Nominatim](https://nominatim.org), die Karte kommt von [OpenFreeMap](https://openfreemap.org). Beide Dienste sehen dabei die Anfrage und die IP-Adresse. Gerechnet wird nur im Browser.
+- **Kurzer Link:** Einstellungen, Texte und Vorschaubild liegen 14 Tage bei Cloudflare, danach werden sie gelöscht. Beim Erstellen prüft Cloudflare Turnstile, ob ein Mensch klickt.
+- **Dauerhafter Link:** Alle Angaben stehen hinter dem `#` im Link, es wird nichts gespeichert.
 - Wer gedruckte Karten weitergibt, muss die Quelle nennen: „OpenFreeMap © OpenMapTiles Data from OpenStreetMap“. Beim Laserdrucker steht sie automatisch auf dem Blatt.
 
 Die Geometrie rechnet [Manifold](https://github.com/elalish/manifold) als WebAssembly. 

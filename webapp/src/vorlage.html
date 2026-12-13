@@ -37,7 +37,7 @@ details > div { display: grid; gap: 12px; padding-top: 10px; }
 #hinweis { font-size: 14px; margin: 0; }
 .fuss { font-size: 13px; color: var(--grau); margin: 0; }
 .fuss a { color: inherit; }
-#export { display: grid; gap: 8px; }
+#export, #teilen { display: grid; gap: 8px; }
 main { position: relative; overflow: hidden; display: grid; place-items: center; padding: 28px 28px 60px; min-height: 0; }
 #blatt { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; overflow: hidden; container-type: size; cursor: grab; touch-action: none; }
 #blatt.zieht { cursor: grabbing; }
@@ -110,8 +110,13 @@ main { position: relative; overflow: hidden; display: grid; place-items: center;
   </div>
   <p id="hinweis"></p>
   <hr>
-  <button type="button" id="teilen" class="zweit">Link zum Teilen kopieren</button>
-  <label id="linkFeld" hidden>Link zu dieser Karte<input id="link" readonly></label>
+  <div id="teilen">
+    <button type="button" id="kurz" class="zweit">Kurzen Link mit Vorschaubild kopieren</button>
+    <button type="button" id="lang" class="zweit">Dauerhaften Link kopieren</button>
+    <div id="bot"></div>
+    <label id="linkFeld" hidden>Link zu dieser Karte<input id="link" readonly></label>
+    <p class="fuss" id="kurzText">Der kurze Link gilt 14 Tage. So lange liegen Ort, Texte und Bild bei Cloudflare. Der dauerhafte Link speichert nichts.</p>
+  </div>
   <p class="fuss">Kartendaten: <a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. <a href="https://github.com/werty1st/karten-poster">Quellcode</a></p>
 </form>
 <main>

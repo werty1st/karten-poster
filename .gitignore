@@ -9,3 +9,5 @@ node_modules/
 /*.stl
 /*.3mf
 /*.zip
+.wrangler/
+.dev.vars

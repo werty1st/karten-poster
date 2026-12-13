@@ -1,5 +1,6 @@
 import workerCode from "worker-code"; // gebautes src/worker.js als Text, siehe build.mjs
 import { AUSGABEN, QUELLE } from "./geo.js";
+import { kurzerLink } from "./teilen.js";
 import { holeOrt, meterProGrad, sucheOrt } from "./osm.js";
 
 const $ = (id) => document.getElementById(id);
@@ -24,7 +25,7 @@ function melde(text, fehler = false) {
   $("status").textContent = text;
   $("status").classList.toggle("fehler", fehler);
 }
-const sperre = (zu) => { offen = zu; document.querySelectorAll("[data-export]").forEach((b) => { b.disabled = zu; }); };
+const sperre = (zu) => { offen = zu; document.querySelectorAll("[data-export], #kurz, #lang").forEach((b) => { b.disabled = zu; }); };
 
 function voreinstellung() {
   const a = f.ausgabe.value;
@@ -73,7 +74,7 @@ arbeiter.onmessage = ({ data: d }) => {
   if (d.nr !== undefined && d.nr !== lauf) return; // überholt
   if (d.typ === "status") return melde(d.text);
   if (d.typ === "fehler") return melde(d.text, true);
-  karte = { ...d, svg: null, ortNr };
+  karte = { ...d, ortNr };
   $("blatt").innerHTML = d.svg;
   $("blatt").style.cssText = `--b:${d.b}mm;--h:${d.h}mm;--v:${d.b / d.h}`;
   $("seite").textContent = `@page { size: ${d.b}mm ${d.h}mm; margin: 0 }`;
@@ -226,18 +227,43 @@ async function ausLink() {
   return true;
 }
 
-$("teilen").addEventListener("click", async () => {
-  if (!mitte) return melde("Bitte zuerst einen Ort suchen.", true);
-  if (!eingabenGueltig()) return;
-  $("link").value = baueLink();
-  $("linkFeld").hidden = false;
-  $("link").select();
+async function zeigeLink(knopf, hole) {
+  const text = knopf.dataset.text ??= knopf.textContent;
+  const nr = lauf;
+  let link;
   try {
-    await navigator.clipboard.writeText($("link").value);
-    $("teilen").textContent = "Link kopiert";
-  } catch { $("teilen").textContent = "Bitte Link unten kopieren"; }
-  setTimeout(() => { $("teilen").textContent = "Link zum Teilen kopieren"; }, 2500);
+    // Zwischenablage sofort ansprechen: Safari erlaubt das nur direkt beim Klick, nicht erst nach dem Hochladen
+    const versprochen = Promise.resolve(hole()).then((l) => (link = l));
+    const kopiert = navigator.clipboard.write([new ClipboardItem({
+      "text/plain": versprochen.then((l) => new Blob([l], { type: "text/plain" })),
+    })]).then(() => true, () => false);
+    await versprochen;
+    const ok = await kopiert || await navigator.clipboard.writeText(link).then(() => true, () => false);
+    if (nr !== lauf) { knopf.textContent = text; return; } // Karte wurde inzwischen geändert
+    $("link").value = link;
+    $("linkFeld").hidden = false;
+    $("link").select();
+    knopf.textContent = ok ? "Link kopiert" : "Bitte Link unten kopieren";
+    setTimeout(() => { knopf.textContent = text; }, 2500);
+  } catch (e) {
+    console.error(e);
+    knopf.textContent = text;
+    melde(`Kurzer Link klappt gerade nicht (${e.message}). Der dauerhafte Link geht trotzdem.`, true);
+  }
+}
+
+$("lang").addEventListener("click", () => zeigeLink($("lang"), baueLink));
+$("kurz").addEventListener("click", async () => {
+  $("kurz").dataset.text ??= $("kurz").textContent;
+  $("kurz").textContent = "Link wird erstellt …";
+  $("kurz").disabled = true;
+  const k = karte, einstellungen = baueLink().split("#")[1];
+  // gleiche Karte nur einmal hochladen
+  await zeigeLink($("kurz"), async () => (k.kurz ??= await kurzerLink(k, einstellungen, $("bot"))));
+  $("kurz").disabled = offen;
 });
+// Der Bot-Schutz läuft nur auf der Website, nicht aus der lokalen Datei
+if (location.protocol === "file:") $("kurz").hidden = $("kurzText").hidden = true;
 addEventListener("hashchange", ausLink);
 
 voreinstellung();
