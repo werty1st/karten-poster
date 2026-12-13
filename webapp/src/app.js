@@ -259,7 +259,10 @@ $("kurz").addEventListener("click", async () => {
   $("kurz").disabled = true;
   const k = karte, einstellungen = baueLink().split("#")[1];
   // gleiche Karte nur einmal hochladen
-  await zeigeLink($("kurz"), async () => (k.kurz ??= await kurzerLink(k, einstellungen, $("bot"))));
+  await zeigeLink($("kurz"), async () => (k.kurz ??= await kurzerLink(k, einstellungen, $("bot"), () => {
+    $("kurz").textContent = "Bitte unten kurz bestätigen";
+    setTimeout(() => $("bot").scrollIntoView({ block: "center", behavior: "smooth" }), 300);
+  })));
   $("kurz").disabled = offen;
 });
 // Der Bot-Schutz läuft nur auf der Website, nicht aus der lokalen Datei

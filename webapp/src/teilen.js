@@ -43,7 +43,7 @@ function ladeTurnstile() {
 }
 
 // Meist unsichtbar; nur im Zweifel erscheint in `feld` ein Häkchen
-async function pruefe(feld) {
+async function pruefe(feld, beiFrage) {
   await ladeTurnstile();
   let id;
   try {
@@ -52,14 +52,14 @@ async function pruefe(feld) {
       setTimeout(nein, 90_000);
       id = window.turnstile.render(feld, {
         sitekey: SITEKEY, appearance: "interaction-only", language: "de", callback: ok,
-        "error-callback": () => { nein(); return true; }, "timeout-callback": nein,
+        "error-callback": () => { nein(); return true; }, "timeout-callback": nein, "before-interactive-callback": beiFrage,
       });
     });
   } finally { if (id !== undefined) window.turnstile.remove(id); }
 }
 
-export async function kurzerLink(karte, einstellungen, feld) {
-  const [bild, token] = await Promise.all([vorschaubild(karte), pruefe(feld)]);
+export async function kurzerLink(karte, einstellungen, feld, beiFrage) {
+  const [bild, token] = await Promise.all([vorschaubild(karte), pruefe(feld, beiFrage)]);
   const f = new FormData();
   f.set("karte", einstellungen);
   f.set("token", token);
