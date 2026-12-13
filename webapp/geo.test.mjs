@@ -47,6 +47,11 @@ for (const [ausgabe, v] of Object.entries(AUSGABEN)) test(`Ausgabe ${ausgabe}: n
   k.frei();
 });
 
+test("Umlautpunkte bekommen Platz", () => {
+  const unten = (ort) => baue(M, fonts, daten, { ...basis, ort, ausgabe: "druck", ...AUSGABEN.druck }).fenster.bounds().min[1];
+  assert.ok(unten("KÖLN") > unten("KOLN") + 1);
+});
+
 test("Gebäude nur im Gebiet", () => {
   const o = { ...basis, ausgabe: "3d", ...AUSGABEN["3d"] };
   const [mx, my] = meterProGrad(0);

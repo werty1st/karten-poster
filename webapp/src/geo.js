@@ -120,7 +120,7 @@ export function baue({ CrossSection: CS }, fonts, daten, o) {
     let r = g.bounds();
     const f = Math.min(1, platz / (r.max[0] - r.min[0]));
     g = t(t(g.translate([-r.min[0], 0])).scale(f));
-    return { g, b: (r.max[0] - r.min[0]) * f, h: em * VERSAL * f, em: em * f, seite };
+    return { g, b: (r.max[0] - r.min[0]) * f, h: Math.max(em * VERSAL, r.max[1]) * f, /* Umlautpunkte ragen über die Versalhöhe */ em: em * f, seite };
   };
   const relief = ausgabe === "3d";
   const emInfo = Math.max(relief ? steg * 9.8 : 2.6, Math.min(b, h) * (relief ? 0.032 : 0.024));
