@@ -67,5 +67,5 @@ test("Prüffunktionen", () => {
   assert.deepEqual(jpegGroesse(jpeg()), [1200, 630]);
   assert.equal(jpegGroesse(new Uint8Array(3)), null);
   assert.equal(pruefeEinstellungen("lat=1&lon=2&gebaeude=R1'"), null);
-  assert.deepEqual(pruefeEinstellungen("lat=0&lon=0&gebaeude=R28931"), { lat: "0", lon: "0", gebaeude: "R28931" });
+  assert.deepEqual(pruefeEinstellungen("lat=0&lon=0&gebaeude=R28931&quelle=1"), { lat: "0", lon: "0", quelle: "1", gebaeude: "R28931" });
 });

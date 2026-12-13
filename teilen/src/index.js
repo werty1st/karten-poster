@@ -15,7 +15,7 @@ const FELDER = {
   lat: zahl(-85, 85), lon: zahl(-180, 180), ort: text(40), teil: text(40), plz: text(12),
   ausgabe: eines("druck", "gravur", "3d"), titelSeite: seite, plzSeite: seite, koordSeite: seite,
   breite: zahl(500, 8000), b: zahl(60, 1200), h: zahl(60, 1200), steg: zahl(0.05, 5), details: zahl(0, 0.6),
-  umkehren: eines("1"), gebaeude: (w) => w === "keine" || /^[NWR]\d{1,15}$/.test(w),
+  umkehren: eines("1"), quelle: eines("1"), gebaeude: (w) => w === "keine" || /^[NWR]\d{1,15}$/.test(w),
 };
 
 export function pruefeEinstellungen(s) {

@@ -193,7 +193,7 @@ const schnittlinie = (id, g, h) => `<path id="${id}" fill="none" stroke="#ff0000
 export function posterSvg(k, quelle) {
   return svg(k, fuellung("land", k.blatt, k.h, FARBEN.land) + fuellung("wasser", k.nass, k.h, FARBEN.wasser)
     + fuellung("strassen-gebaeude", k.weiss, k.h, FARBEN.weiss)
-    + (quelle ? `<path id="quelle" fill="${FARBEN.land}" d="${quelle}"/>` : ""));
+    + (quelle ? `<path id="quelle" fill="#8b908e" d="${quelle}"/>` : ""));
 }
 
 // Schwarz = gravieren, Grau = schwächer gravieren, Rot = schneiden

@@ -41,14 +41,15 @@ function zeige() {
   if (b !== h) f.lage.value = b > h ? "quer" : "hoch";
   $("lage").disabled = b === h;
   $("umkehrenFeld").hidden = a !== "gravur";
-  $("hinweis").textContent = HINWEIS[a] + (a === "druck" ? "" : ` Beim Weitergeben „${QUELLE}“ angeben.`);
+  $("quelleFeld").hidden = a !== "druck";
+  $("hinweis").textContent = HINWEIS[a] + (a === "druck" && f.quelle.checked ? "" : ` Wenn du Drucke weitergibst, nenne die Quelle, zum Beispiel auf der Rückseite: „${QUELLE}“.`);
   document.querySelectorAll("[data-fuer]").forEach((b) => { b.hidden = b.dataset.fuer !== a; });
 }
 
 const optionen = () => ({
   ...Object.fromEntries(["ausgabe", "gebaeude", "ort", "teil", "plz", "titelSeite", "plzSeite", "koordSeite"].map((k) => [k, f[k].value.trim()])),
   ...Object.fromEntries(["b", "h", "steg", "details", "breite"].map((k) => [k, +f[k].value])),
-  umkehren: f.umkehren.checked, ...mitte, grenze,
+  umkehren: f.umkehren.checked, quelle: f.quelle.checked, ...mitte, grenze,
 });
 
 function eingabenGueltig() {
@@ -184,6 +185,7 @@ function baueLink() {
   for (const k of [...TEXTE, ...WAHL, "breite", "b", "h"]) if (f[k].value.trim()) p.set(k, f[k].value.trim());
   for (const k of ["steg", "details"]) if (+f[k].value !== AUSGABEN[f.ausgabe.value][k]) p.set(k, f[k].value);
   if (f.umkehren.checked) p.set("umkehren", 1);
+  if (f.quelle.checked) p.set("quelle", 1);
   if (f.gebaeude.value !== "alle") p.set("gebaeude", f.gebaeude.value === "ort" ? osm : f.gebaeude.value);
   // Aus der lokalen Datei heraus auf die Website verweisen, sonst könnte niemand den Link öffnen
   const seite = location.protocol === "file:" ? "https://werty1st.github.io/karten-poster/" : location.origin + location.pathname;
@@ -204,6 +206,7 @@ async function ausLink() {
   for (const k of TEXTE) f[k].value = (p.get(k) ?? "").slice(0, f[k].maxLength);
   for (const k of ["breite", "b", "h", "steg", "details"]) if (p.get(k) && Number.isFinite(+p.get(k))) f[k].value = p.get(k);
   f.umkehren.checked = p.get("umkehren") === "1";
+  f.quelle.checked = p.get("quelle") === "1";
   const groesse = [+f.b.value, +f.h.value].sort((x, y) => x - y).join("x");
   f.format.value = [...f.format.options].some((o) => o.value === groesse) ? groesse : "";
   f.suche.value = [f.plz.value, f.ort.value, f.teil.value].filter(Boolean).join(" ");
@@ -269,6 +272,7 @@ $("kurz").addEventListener("click", async () => {
 if (location.protocol === "file:") $("kurz").hidden = $("kurzText").hidden = true;
 addEventListener("hashchange", ausLink);
 
+sperre(true); // bis die erste Karte da ist
 voreinstellung();
 zeige();
 ausLink().then((da) => da || suche());

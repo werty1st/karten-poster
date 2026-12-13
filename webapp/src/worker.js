@@ -50,7 +50,7 @@ async function zeichne(nr, o) {
 const packe = (dateien) => zipSync(Object.fromEntries(Object.entries(dateien).map(([n, d]) => [n, typeof d === "string" ? strToU8(d) : d])));
 // Art -> [Namensende, Inhalt, Typ]
 const DATEI = {
-  svg: () => [".svg", posterSvg(karte, optionen.ausgabe === "druck" && quellePfad(fonts.normal, karte.b, karte.h)), "image/svg+xml"],
+  svg: () => [".svg", posterSvg(karte, optionen.ausgabe === "druck" && optionen.quelle && quellePfad(fonts.normal, karte.b, karte.h)), "image/svg+xml"],
   gravur: () => ["-gravur.svg", gravurSvg(karte, optionen.umkehren), "image/svg+xml"],
   "3mf": () => [".3mf", packe(dreiMf(netze(karte))), "model/3mf"],
   stl: () => ["-stl.zip", packe(Object.fromEntries(netze(karte).map((n, i) => [`${i + 1}-${n.name}.stl`, stl(n)]))), "application/zip"],

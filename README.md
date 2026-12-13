@@ -51,7 +51,7 @@ Ohne Worker funktioniert alles außer dem kurzen Link.
 - Die Ortssuche fragt [Nominatim](https://nominatim.org), die Karte kommt von [OpenFreeMap](https://openfreemap.org). Beide Dienste sehen dabei die Anfrage und die IP-Adresse. Gerechnet wird nur im Browser.
 - **Kurzer Link:** Einstellungen, Texte und Vorschaubild liegen 14 Tage bei Cloudflare, danach werden sie gelöscht. Beim Erstellen prüft Cloudflare Turnstile, ob ein Mensch klickt.
 - **Dauerhafter Link:** Alle Angaben stehen hinter dem `#` im Link, es wird nichts gespeichert.
-- Wer gedruckte Karten weitergibt, muss die Quelle nennen: „OpenFreeMap © OpenMapTiles Data from OpenStreetMap“. Beim Laserdrucker steht sie automatisch auf dem Blatt.
+- Wer gedruckte Karten weitergibt, muss die Quelle nennen: „OpenFreeMap © OpenMapTiles Data from OpenStreetMap“. Beim Laserdrucker lässt sie sich klein aufs Blatt drucken, sonst passt sie auf die Rückseite.
 
 Die Geometrie rechnet [Manifold](https://github.com/elalish/manifold) als WebAssembly. 
 
